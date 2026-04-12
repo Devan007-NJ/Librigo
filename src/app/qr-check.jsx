@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
+import Navbar from "@/components/Navbar";
+import { getUserBookings } from "@/app/actions/seatActions";
+import { useSession } from "next-auth/react";
 
 function generateSessionId() {
   const digits = Math.floor(1000 + Math.random() * 9000); // 4-digit number
@@ -11,60 +14,22 @@ function generateSessionId() {
 
 export default function QrCheckIn() {
   const sessionId = useMemo(() => generateSessionId(), []);
+  const { data: session } = useSession();
+  const [booking, setBooking] = useState(null);
+
+  useEffect(() => {
+    if (session) {
+      getUserBookings().then(bookings => {
+        if (bookings.length > 0) {
+          setBooking(bookings[0]);
+        }
+      });
+    }
+  }, [session]);
 
   return (
     <>
-      {/* ── Navbar ── */}
-      <nav className="flex items-center justify-between px-8 py-4 bg-white border-b border-gray-200 sticky top-0 z-50">
-        <Link
-          href="/"
-          className="text-2xl font-bold tracking-tight text-gray-900"
-        >
-          Librigo
-        </Link>
-
-        <ul className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
-          <li>
-            <Link href="/" className="hover:text-gray-900 transition-colors">
-              Home
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/search"
-              className="hover:text-gray-900 transition-colors"
-            >
-              Book Search
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/seats"
-              className="hover:text-gray-900 transition-colors"
-            >
-              Seat Availability
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/qr-checkin"
-              className="text-emerald-600 font-semibold border-b-2 border-emerald-500 pb-0.5"
-            >
-              QR Check-in
-            </Link>
-          </li>
-        </ul>
-
-        <div className="flex items-center gap-4">
-          <Link
-            href="/login"
-            className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            Login
-          </Link>
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500" />
-        </div>
-      </nav>
+      <Navbar activePage="qr-checkin" forceDark={true} />
 
       {/* ── Check-In Section ── */}
       <section className="flex flex-col items-center px-4 py-12 md:py-20 bg-gray-50 min-h-[calc(100vh-65px)]">
@@ -125,10 +90,10 @@ export default function QrCheckIn() {
                 Assigned Seat
               </div>
               <div className="text-xl md:text-2xl font-bold text-gray-900 mb-1">
-                Seat A-12
+                Seat {booking ? booking.seat.id : "Loading..."}
               </div>
               <div className="flex items-center gap-1.5 text-sm text-gray-500">
-                <span>📍</span> Silent Zone, Floor 2
+                <span>📍</span> {booking ? `${booking.seat.zone}, Floor ${booking.seat.floor}` : "Loading..."}
               </div>
             </div>
 
@@ -148,11 +113,11 @@ export default function QrCheckIn() {
               </div>
 
               <div className="flex items-center gap-1.5 text-sm text-gray-500 mb-2">
-                <span>🕒</span> 14:00 to 18:00 (4 hours)
+                <span>🕒</span> {booking ? `${new Date(booking.startTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} to ${new Date(booking.endTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} (${Math.round((new Date(booking.endTime) - new Date(booking.startTime)) / 3600000 * 10) / 10} hours)` : "Loading..."}
               </div>
 
               <div className="text-xs font-medium text-emerald-600 bg-emerald-50 inline-block px-3 py-1 rounded-full">
-                Session expires in 4h 00m
+                Session active
               </div>
             </div>
           </div>
@@ -161,7 +126,7 @@ export default function QrCheckIn() {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center gap-4">
           <Link
-            href="/bookings"
+            href="/dashboard"
             className="inline-flex items-center justify-center px-8 py-3.5 bg-emerald-600 text-white text-sm font-semibold rounded-xl hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-200"
           >
             View My Bookings

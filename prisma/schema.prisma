@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  role      String    @default("STUDENT")
+  bookings  Booking[]
+  reports   Report[]
+  createdAt DateTime  @default(now())
+}
+
+model Seat {
+  id        String    @id
+  zone      String
+  floor     Int
+  status    String    @default("AVAILABLE") // AVAILABLE, RESERVED, OCCUPIED, MAINTENANCE
+  bookings  Booking[]
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  seatId    String
+  seat      Seat     @relation(fields: [seatId], references: [id])
+  startTime DateTime @default(now())
+  endTime   DateTime
+  status    String   @default("PENDING") // PENDING, ACTIVE, EXPIRED, CANCELLED
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  type        String   // Infrastructure, Book Damage, IT, etc.
+  severity    String   @default("Medium")
+  title       String
+  location    String   // Seat ID or Room
+  status      String   @default("open") // open, in-progress, resolved
+  createdAt   DateTime @default(now())
+  reporterId  String
+  reporter    User     @relation(fields: [reporterId], references: [id])
+}

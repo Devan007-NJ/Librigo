@@ -1,5 +1,5 @@
-import QrCheckIn from "./qr-check";
+import HomePage from "./HomePage";
 
 export default function Home() {
-  return <QrCheckIn />;
+  return <HomePage />;
 }

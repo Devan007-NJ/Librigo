@@ -12,15 +12,75 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Inter", Arial, Helvetica, sans-serif;
+}
+
+/* ── Hero Gradient ── */
+.hero-gradient {
+  background: linear-gradient(135deg, #064e3b 0%, #115e59 40%, #0e4a5c 70%, #0c4a6e 100%);
+}
+
+/* ── Login Branding Gradient ── */
+.login-brand-gradient {
+  background: linear-gradient(160deg, #042f2e 0%, #064e3b 35%, #115e59 65%, #0e4a5c 100%);
+}
+
+/* ── Float Animations for Orbs ── */
+@keyframes float-orb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, -40px) scale(1.1); }
+}
+@keyframes float-orb-reverse {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-25px, 30px) scale(1.05); }
+}
+@keyframes float-orb-slow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(15px, 20px) scale(1.08); }
+}
+
+.float-orb { animation: float-orb 8s ease-in-out infinite; }
+.float-orb-reverse { animation: float-orb-reverse 10s ease-in-out infinite; }
+.float-orb-slow { animation: float-orb-slow 12s ease-in-out infinite; }
+
+/* ── Hero Fade-In Animation ── */
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-fade-in {
+  opacity: 0;
+  animation: heroFadeIn 0.8s ease-out forwards;
+}
+.hero-delay-1 { animation-delay: 0.15s; }
+.hero-delay-2 { animation-delay: 0.3s; }
+.hero-delay-3 { animation-delay: 0.45s; }
+.hero-delay-4 { animation-delay: 0.6s; }
+
+/* ── Feature Card Entrance ── */
+@keyframes featureEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.feature-card-enter {
+  opacity: 0;
+  animation: featureEnter 0.6s ease-out forwards;
+  animation-delay: inherit;
 }
